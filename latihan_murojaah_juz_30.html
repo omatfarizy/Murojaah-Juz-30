@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Murojaah Juz 30" />
+  <link id="pwaManifest" rel="manifest" />
+  <title>Latihan Murojaah Juz 30 - Susun Kata</title>
+  <!-- Tailwind CSS untuk tampilan responsif dan modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter untuk teks UI dan Amiri Quran / Scheherazade New untuk teks Utsmani Quran.com -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    .font-arabic {
+      font-family: "Amiri Quran", "Scheherazade New", "Traditional Arabic", serif;
+      direction: rtl;
+      line-height: 2.1;
+      font-feature-settings: "liga" 1, "mark" 1, "mkmk" 1;
+    }
+    .word-chip {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .word-chip:active {
+      transform: scale(0.95);
+    }
+    .toast-enter {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="bg-emerald-50/60 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header Aplikasi -->
+  <header class="bg-gradient-to-r from-teal-700 to-emerald-700 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-xl">
+          📖
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">Latihan Murojaah Juz 30</h1>
+          <p class="text-xs text-teal-100">Susun potongan kata ayat dari kanan ke kiri</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="surahSelect" aria-label="Pilih Surah"
+          class="bg-white text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-teal-200 focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </select>
+        <select id="ayahSelect" aria-label="Pilih Ayat"
+          class="bg-white text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-teal-200 focus:outline-none focus:ring-2 focus:ring-amber-400">
+        </select>
+        <button id="btnToggleTeacher"
+          class="bg-white/15 hover:bg-white/25 text-white text-sm font-semibold px-3.5 py-2 rounded-xl border border-white/30 transition">
+          🛠️ Mode Guru
+        </button>
+        <button id="btnInstallApp"
+          class="hidden bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
+          📲 Install App
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- Area Notifikasi / Toast (Pengganti alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <!-- Kartu Latihan -->
+    <section class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-7">
+      <!-- Info Surah, Ayat, dan Skor -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="surahBadge" class="bg-teal-50 text-teal-800 border border-teal-200 px-3 py-1 rounded-full text-sm font-bold">
+            QS. Al-Ikhlas
+          </span>
+          <span id="ayahBadge" class="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-sm font-bold">
+            Ayat 1 / 4
+          </span>
+        </div>
+        <div id="scoreText" class="text-sm font-bold text-teal-800 bg-slate-100 px-3.5 py-1.5 rounded-full">
+          Skor: 0 | Selesai: 0
+        </div>
+        <button id="btnResetProgress"
+          class="text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-full transition"
+          title="Hapus progres dan mulai ulang dari awal">
+          ↺ Reset Progres
+        </button>
+      </div>
+
+      <!-- Petunjuk Singkat -->
+      <p class="text-sm text-slate-500 mb-4">
+        Ketuk potongan kata di bawah untuk menyusun ayat dari <strong>kanan ke kiri</strong>. Ketuk kata di kotak jawaban untuk mengembalikannya.
+      </p>
+
+      <!-- Kotak Susunan Jawaban (Drop Zone) -->
+      <div id="dropZone"
+        class="font-arabic min-h-[108px] rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 flex flex-wrap items-center gap-3 mb-5 transition-colors">
+      </div>
+
+      <!-- Bank Potongan Kata Acak -->
+      <div id="wordBank"
+        class="font-arabic min-h-[84px] flex flex-wrap items-center gap-3 mb-6">
+      </div>
+
+      <!-- Tombol Aksi Latihan -->
+      <div class="flex flex-wrap gap-2.5">
+        <button id="btnCheck"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition">
+          ✓ Periksa Urutan
+        </button>
+        <button id="btnHint"
+          class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold px-4 py-2.5 rounded-xl transition">
+          💡 Bantuan 1 Kata
+        </button>
+        <button id="btnReset"
+          class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold px-4 py-2.5 rounded-xl transition">
+          ↺ Acak Ulang
+        </button>
+        <button id="btnNext"
+          class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-5 py-2.5 rounded-xl shadow-sm transition sm:ml-auto">
+          Ayat Berikutnya →
+        </button>
+      </div>
+
+      <!-- Umpan Balik Jawaban -->
+      <div id="feedback" class="hidden mt-4 p-4 rounded-xl text-sm font-semibold"></div>
+
+      <!-- Pemutar Audio Murottal per Ayat (muncul setelah urutan benar) -->
+      <div id="audioBox" class="hidden mt-4 p-4 rounded-xl bg-teal-50 border border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-sm font-semibold text-teal-900">
+          <span>🔊</span>
+          <span id="audioLabel">Dengarkan bacaan ayat ini</span>
+        </div>
+        <audio id="ayahAudio" controls class="w-full sm:w-auto h-9"></audio>
+      </div>
+    </section>
+
+    <!-- Panel Mode Guru -->
+    <section id="teacherPanel" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-7 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">🛠️ Mode Guru — Kelola Surah</h2>
+          <p class="text-sm text-slate-500">Tambah surah manual atau impor file JSON seluruh 37 surah Juz 30. Data tersimpan otomatis di perangkat ini.</p>
+        </div>
+      </div>
+
+      <!-- Form Tambah / Edit Surah Manual -->
+      <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div>
+          <label for="newSurahName" class="block text-sm font-semibold text-slate-700 mb-1">Nama Surah</label>
+          <input id="newSurahName" type="text" placeholder="Contoh: Al-Kautsar"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white" />
+        </div>
+        <div>
+          <label for="newSurahAyat" class="block text-sm font-semibold text-slate-700 mb-1">Daftar Ayat (1 baris = 1 ayat, pisahkan kata dengan spasi)</label>
+          <textarea id="newSurahAyat" rows="4" dir="rtl"
+            placeholder="إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ&#10;فَصَلِّ لِرَبِّكَ وَانْحَرْ&#10;إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ"
+            class="font-arabic text-xl w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"></textarea>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btnSaveSurah"
+            class="bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition">
+            💾 Simpan Surah
+          </button>
+          <button id="btnResetData"
+            class="bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-sm font-semibold px-4 py-2 rounded-xl transition">
+            ↺ Kembalikan Data Bawaan
+          </button>
+        </div>
+      </div>
+
+      <!-- Impor & Ekspor JSON -->
+      <div class="space-y-3 bg-amber-50/70 p-4 rounded-xl border border-amber-200">
+        <h3 class="text-sm font-bold text-amber-900">📥 Lengkapi Otomatis / Impor / Ekspor Bank Soal</h3>
+        <p class="text-xs text-amber-800">
+          Klik tombol di bawah untuk mengunduh teks berharakat lengkap <strong>seluruh 37 surah Juz 30 (An-Nas s.d. An-Naba')</strong> secara otomatis lalu menyimpannya offline di perangkat ini.
+        </p>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btnFetchJuz30"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+            🌐 Muat Semua 37 Surah (An-Nas → An-Naba')
+          </button>
+          <input type="file" id="importJsonFile" accept=".json,application/json"
+            class="text-sm text-slate-700 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-amber-600 file:text-white hover:file:bg-amber-700 cursor-pointer" />
+          <button id="btnExportJson"
+            class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold px-4 py-2 rounded-xl transition">
+            📤 Ekspor Data (.json)
+          </button>
+        </div>
+        <div id="fetchProgress" class="hidden text-xs font-semibold text-emerald-800"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-4">
+    Aplikasi Latihan Murojaah Juz 30 • Dapat digunakan secara offline
+  </footer>
+
+  <script>
+    // Daftar 37 Surah Juz 30 berurutan dari An-Nas (114) sampai An-Naba' (78)
+    const JUZ30_META = [
+      { num: 114, name: "An-Nas" },
+      { num: 113, name: "Al-Falaq" },
+      { num: 112, name: "Al-Ikhlas" },
+      { num: 111, name: "Al-Lahab" },
+      { num: 110, name: "An-Nasr" },
+      { num: 109, name: "Al-Kafirun" },
+      { num: 108, name: "Al-Kautsar" },
+      { num: 107, name: "Al-Ma'un" },
+      { num: 106, name: "Quraisy" },
+      { num: 105, name: "Al-Fil" },
+      { num: 104, name: "Al-Humazah" },
+      { num: 103, name: "Al-'Asr" },
+      { num: 102, name: "At-Takatsur" },
+      { num: 101, name: "Al-Qari'ah" },
+      { num: 100, name: "Al-'Adiyat" },
+      { num: 99, name: "Az-Zalzalah" },
+      { num: 98, name: "Al-Bayyinah" },
+      { num: 97, name: "Al-Qadr" },
+      { num: 96, name: "Al-'Alaq" },
+      { num: 95, name: "At-Tin" },
+      { num: 94, name: "Asy-Syarh" },
+      { num: 93, name: "Ad-Duha" },
+      { num: 92, name: "Al-Lail" },
+      { num: 91, name: "Asy-Syams" },
+      { num: 90, name: "Al-Balad" },
+      { num: 89, name: "Al-Fajr" },
+      { num: 88, name: "Al-Ghasyiyah" },
+      { num: 87, name: "Al-A'la" },
+      { num: 86, name: "At-Tariq" },
+      { num: 85, name: "Al-Buruj" },
+      { num: 84, name: "Al-Insyiqaq" },
+      { num: 83, name: "Al-Mutaffifin" },
+      { num: 82, name: "Al-Infitar" },
+      { num: 81, name: "At-Takwir" },
+      { num: 80, name: "'Abasa" },
+      { num: 79, name: "An-Nazi'at" },
+      { num: 78, name: "An-Naba'" }
+    ];
+
+    // Data bawaan awal (diurutkan dari An-Nas ke Al-Fil untuk langsung dipakai offline)
+    const DEFAULT_SURAHS = [
+      {
+        name: "An-Nas",
+        ayahs: [
+          "قُلْ أَعُوذُ بِرَبِّ النَّاسِ",
+          "مَلِكِ النَّاسِ",
+          "إِلَهِ النَّاسِ",
+          "مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ",
+          "الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ",
+          "مِنَ الْجِنَّةِ وَالنَّاسِ"
+        ]
+      },
+      {
+        name: "Al-Falaq",
+        ayahs: [
+          "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ",
+          "مِنْ شَرِّ مَا خَلَقَ",
+          "وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ",
+          "وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ",
+          "وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ"
+        ]
+      },
+      {
+        name: "Al-Ikhlas",
+        ayahs: [
+          "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "اللَّهُ الصَّمَدُ",
+          "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ"
+        ]
+      },
+      {
+        name: "Al-Lahab",
+        ayahs: [
+          "تَبَّتْ يَدَا أَبِي لَهَبٍ وَتَبَّ",
+          "مَا أَغْنَى عَنْهُ مَالُهُ وَمَا كَسَبَ",
+          "سَيَصْلَى نَارًا ذَاتَ لَهَبٍ",
+          "وَامْرَأَتُهُ حَمَّالَةَ الْحَطَبِ",
+          "فِي جِيدِهَا حَبْلٌ مِنْ مَسَدٍ"
+        ]
+      },
+      {
+        name: "An-Nasr",
+        ayahs: [
+          "إِذَا جَاءَ نَصْرُ اللَّهِ وَالْفَتْحُ",
+          "وَرَأَيْتَ النَّاسَ يَدْخُلُونَ فِي دِينِ اللَّهِ أَفْوَاجًا",
+          "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَاسْتَغْفِرْهُ إِنَّهُ كَانَ تَوَّابًا"
+        ]
+      },
+      {
+        name: "Al-Kafirun",
+        ayahs: [
+          "قُلْ يَا أَيُّهَا الْكَافِرُونَ",
+          "لَا أَعْبُدُ مَا تَعْبُدُونَ",
+          "وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ",
+          "وَلَا أَنَا عَابِدٌ مَا عَبَدْتُمْ",
+          "وَلَا أَنْتُمْ عَابِدُونَ مَا أَعْبُدُ",
+          "لَكُمْ دِينُكُمْ وَلِيَ دِينِ"
+        ]
+      },
+      {
+        name: "Al-Kautsar",
+        ayahs: [
+          "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ",
+          "فَصَلِّ لِرَبِّكَ وَانْحَرْ",
+          "إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ"
+        ]
+      },
+      {
+        name: "Al-Ma'un",
+        ayahs: [
+          "أَرَأَيْتَ الَّذِي يُكَذِّبُ بِالدِّينِ",
+          "فَذَلِكَ الَّذِي يَدُعُّ الْيَتِيمَ",
+          "وَلَا يَحُضُّ عَلَى طَعَامِ الْمِسْكِينِ",
+          "فَوَيْلٌ لِلْمُصَلِّينَ",
+          "الَّذِينَ هُمْ عَنْ صَلَاتِهِمْ سَاهُونَ",
+          "الَّذِينَ هُمْ يُرَاءُونَ",
+          "وَيَمْنَعُونَ الْمَاعُونَ"
+        ]
+      },
+      {
+        name: "Quraisy",
+        ayahs: [
+          "لِإِيلَافِ قُرَيْشٍ",
+          "إِيلَافِهِمْ رِحْلَةَ الشِّتَاءِ وَالصَّيْفِ",
+          "فَلْيَعْبُدُوا رَبَّ هَذَا الْبَيْتِ",
+          "الَّذِي أَطْعَمَهُمْ مِنْ جُوعٍ وَآمَنَهُمْ مِنْ خَوْفٍ"
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "murojaah_juz30_surahs_v2";
+    const PROGRESS_KEY = "murojaah_juz30_progress_v1";
+
+    // Menghapus awalan Bismillahirrahmanirrahim (semua varian Utsmani, Imlai, & harakat) pada ayat pertama
+    function stripBasmalah(text) {
+      if (!text) return "";
+      let cleaned = String(text).replace(/^\uFEFF/, "").trim();
+      const patterns = [
+        /^بِسۡمِ\s+ٱللَّهِ\s+ٱلرَّحۡمَـٰنِ\s+ٱلرَّحِیمِ\s*/u,
+        /^بِسۡمِ\s+ٱللَّهِ\s+ٱلرَّحۡمَٰنِ\s+ٱلرَّحِيمِ\s*/u,
+        /^بِسْمِ\s+اللَّ?هِ\s+الرَّحْمَـٰ?نِ\s+الرَّحِيمِ\s*/u,
+        /^بسم\s+الله\s+الرحمن\s+الرحيم\s*/u
+      ];
+      for (const p of patterns) {
+        cleaned = cleaned.replace(p, "").trim();
+      }
+      // Fallback: jika 4 kata pertama tanpa harakat adalah "بسم الله الرحمن الرحيم"
+      const words = cleaned.split(/\s+/);
+      if (words.length >= 4) {
+        const plain4 = words
+          .slice(0, 4)
+          .join(" ")
+          .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, "")
+          .replace(/[ٱأإآ]/g, "ا")
+          .replace(/ی/g, "ي");
+        if (plain4 === "بسم الله الرحمن الرحيم") {
+          cleaned = words.slice(4).join(" ").trim();
+        }
+      }
+      return cleaned;
+    }
+
+    function cleanSurahList(list) {
+      return list.map((s) => {
+        const cleanedAyahs = s.ayahs.map((a, idx) => (idx === 0 ? stripBasmalah(a) : a.trim())).filter(Boolean);
+        // Pastikan wordsByAyah ikut dipertahankan dan jumlahnya selaras dengan ayahs
+        const hasValidWords = Array.isArray(s.wordsByAyah) && s.wordsByAyah.length === cleanedAyahs.length;
+        return {
+          name: s.name,
+          ayahs: cleanedAyahs,
+          wordsByAyah: hasValidWords ? s.wordsByAyah : undefined
+        };
+      });
+    }
+
+    // Referensi seluruh elemen DOM
+    const el = {
+      surahSelect: document.getElementById("surahSelect"),
+      ayahSelect: document.getElementById("ayahSelect"),
+      surahBadge: document.getElementById("surahBadge"),
+      ayahBadge: document.getElementById("ayahBadge"),
+      scoreText: document.getElementById("scoreText"),
+      btnResetProgress: document.getElementById("btnResetProgress"),
+      dropZone: document.getElementById("dropZone"),
+      wordBank: document.getElementById("wordBank"),
+      feedback: document.getElementById("feedback"),
+      audioBox: document.getElementById("audioBox"),
+      audioLabel: document.getElementById("audioLabel"),
+      ayahAudio: document.getElementById("ayahAudio"),
+      teacherPanel: document.getElementById("teacherPanel"),
+      btnToggleTeacher: document.getElementById("btnToggleTeacher"),
+      btnCheck: document.getElementById("btnCheck"),
+      btnHint: document.getElementById("btnHint"),
+      btnReset: document.getElementById("btnReset"),
+      btnNext: document.getElementById("btnNext"),
+      newSurahName: document.getElementById("newSurahName"),
+      newSurahAyat: document.getElementById("newSurahAyat"),
+      btnSaveSurah: document.getElementById("btnSaveSurah"),
+      btnResetData: document.getElementById("btnResetData"),
+      btnFetchJuz30: document.getElementById("btnFetchJuz30"),
+      fetchProgress: document.getElementById("fetchProgress"),
+      importJsonFile: document.getElementById("importJsonFile"),
+      btnExportJson: document.getElementById("btnExportJson"),
+      toastContainer: document.getElementById("toastContainer")
+    };
+
+    // State aplikasi
+    let surahs = loadSurahs();
+    let surahIdx = 0;
+    let ayahIdx = 0;
+    let targetWords = [];
+    let shuffledWords = [];
+    let chosenIndices = [];
+    let score = 0;
+    let completed = 0;
+    let checkedCorrect = false;
+
+    function showToast(message, type = "info") {
+      const colors = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-slate-800 text-white"
+      };
+      const toast = document.createElement("div");
+      toast.className = `toast-enter px-4 py-3 rounded-xl shadow-lg text-sm font-semibold ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3200);
+    }
+
+    function loadSurahs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return cleanSurahList(parsed);
+          }
+        }
+      } catch (e) {
+        console.warn("Gagal memuat data surah lokal:", e);
+      }
+      return cleanSurahList(JSON.parse(JSON.stringify(DEFAULT_SURAHS)));
+    }
+
+    function saveSurahs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(surahs));
+      } catch (e) {
+        console.warn("Gagal menyimpan data surah:", e);
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(PROGRESS_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (typeof p.score === "number") score = p.score;
+        if (typeof p.completed === "number") completed = p.completed;
+        if (typeof p.surahIdx === "number" && p.surahIdx >= 0 && p.surahIdx < surahs.length) {
+          surahIdx = p.surahIdx;
+        }
+        if (typeof p.ayahIdx === "number" && p.ayahIdx >= 0 && p.ayahIdx < surahs[surahIdx].ayahs.length) {
+          ayahIdx = p.ayahIdx;
+        }
+      } catch (e) {
+        console.warn("Gagal memuat progres:", e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify({ surahIdx, ayahIdx, score, completed }));
+      } catch (e) {
+        console.warn("Gagal menyimpan progres:", e);
+      }
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function populateSurahSelect() {
+      el.surahSelect.innerHTML = surahs
+        .map((s, i) => `<option value="${i}">${i + 1}. ${s.name}</option>`)
+        .join("");
+      el.surahSelect.value = String(surahIdx);
+      populateAyahSelect();
+    }
+
+    function populateAyahSelect() {
+      const current = surahs[surahIdx];
+      if (!current) return;
+      el.ayahSelect.innerHTML = current.ayahs
+        .map((_, i) => `<option value="${i}">Ayat ${i + 1}</option>`)
+        .join("");
+      el.ayahSelect.value = String(ayahIdx);
+    }
+
+    function setDropZoneState(state) {
+      const base = "font-arabic min-h-[108px] rounded-2xl border-2 p-4 flex flex-wrap items-center gap-3 mb-5 transition-colors ";
+      if (state === "correct") {
+        el.dropZone.className = base + "border-emerald-500 bg-emerald-50";
+      } else if (state === "wrong") {
+        el.dropZone.className = base + "border-rose-400 bg-rose-50";
+      } else {
+        el.dropZone.className = base + "border-dashed border-slate-300 bg-slate-50";
+      }
+    }
+
+    function getSurahNumber(name) {
+      const meta = JUZ30_META.find((m) => m.name.toLowerCase() === String(name).toLowerCase());
+      return meta ? meta.num : null;
+    }
+
+    function playAyahAudio() {
+      const currentSurah = surahs[surahIdx];
+      const surahNum = getSurahNumber(currentSurah.name);
+      if (!surahNum) return;
+      const sPad = String(surahNum).padStart(3, "0");
+      const aPad = String(ayahIdx + 1).padStart(3, "0");
+      const url = `https://everyayah.com/data/Alafasy_128kbps/${sPad}${aPad}.mp3`;
+      el.audioLabel.textContent = `Audio QS. ${currentSurah.name} Ayat ${ayahIdx + 1}`;
+      el.ayahAudio.src = url;
+      el.audioBox.classList.remove("hidden");
+      el.ayahAudio.play().catch(() => {});
+    }
+
+    function loadAyah() {
+      const currentSurah = surahs[surahIdx];
+      if (!currentSurah || !currentSurah.ayahs[ayahIdx]) return;
+      const ayahText = currentSurah.ayahs[ayahIdx].trim();
+
+      // Wajib gunakan potongan kata resmi dari Quran.com (wordsByAyah) jika tersedia
+      if (
+        Array.isArray(currentSurah.wordsByAyah) &&
+        Array.isArray(currentSurah.wordsByAyah[ayahIdx]) &&
+        currentSurah.wordsByAyah[ayahIdx].length > 0
+      ) {
+        targetWords = [...currentSurah.wordsByAyah[ayahIdx]];
+      } else {
+        targetWords = ayahText.split(/\s+/);
+      }
+
+      let candidate = shuffle(targetWords.map((word, idx) => ({ word, idx })));
+      // Hindari urutan acak yang kebetulan sama persis dengan urutan asli
+      if (targetWords.length > 1 && candidate.map((c) => c.word).join(" ") === targetWords.join(" ")) {
+        candidate.reverse();
+      }
+      shuffledWords = candidate;
+      chosenIndices = [];
+      checkedCorrect = false;
+
+      el.surahBadge.textContent = `QS. ${currentSurah.name}`;
+      el.ayahBadge.textContent = `Ayat ${ayahIdx + 1} / ${currentSurah.ayahs.length}`;
+      el.surahSelect.value = String(surahIdx);
+      populateAyahSelect();
+      el.feedback.className = "hidden mt-4 p-4 rounded-xl text-sm font-semibold";
+      el.feedback.textContent = "";
+      el.audioBox.classList.add("hidden");
+      el.ayahAudio.pause();
+      setDropZoneState("neutral");
+      saveProgress();
+      render();
+    }
+
+    function render() {
+      el.scoreText.textContent = `Skor: ${score} | Selesai: ${completed}`;
+
+      if (chosenIndices.length === 0) {
+        el.dropZone.innerHTML = `<span class="text-slate-400 text-sm w-full text-center" dir="ltr">Susunan kata ayat akan muncul di sini</span>`;
+      } else {
+        el.dropZone.innerHTML = chosenIndices
+          .map((bankIdx, pos) => {
+            const item = shuffledWords[bankIdx];
+            return `<button class="word-chip font-arabic text-2xl sm:text-3xl px-4 py-2 rounded-xl bg-white border-2 border-teal-300 text-slate-900 shadow-sm hover:bg-teal-50" data-pos="${pos}" title="Ketuk untuk mengembalikan">${item.word}</button>`;
+          })
+          .join("");
+      }
+
+      el.wordBank.innerHTML = shuffledWords
+        .map((item, bankIdx) => {
+          const used = chosenIndices.includes(bankIdx);
+          return `<button class="word-chip font-arabic text-2xl sm:text-3xl px-4 py-2 rounded-xl border-2 shadow-sm ${
+            used
+              ? "bg-slate-100 border-slate-200 text-slate-300 pointer-events-none"
+              : "bg-white border-slate-300 text-slate-900 hover:border-teal-500 hover:bg-teal-50"
+          }" data-bank="${bankIdx}">${item.word}</button>`;
+        })
+        .join("");
+    }
+
+    // Pilih kata dari bank kata
+    el.wordBank.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-bank]");
+      if (!btn) return;
+      const bankIdx = Number(btn.dataset.bank);
+      if (chosenIndices.includes(bankIdx)) return;
+      chosenIndices.push(bankIdx);
+      setDropZoneState("neutral");
+      render();
+    });
+
+    // Kembalikan kata dari kotak jawaban
+    el.dropZone.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pos]");
+      if (!btn) return;
+      const pos = Number(btn.dataset.pos);
+      chosenIndices.splice(pos, 1);
+      setDropZoneState("neutral");
+      render();
+    });
+
+    // Periksa urutan ayat
+    el.btnCheck.addEventListener("click", () => {
+      const userAnswer = chosenIndices.map(i => shuffledWords[i].word).join(" ");
+      const expected = targetWords.join(" ");
+
+      if (chosenIndices.length !== targetWords.length) {
+        el.feedback.className = "mt-4 p-4 rounded-xl text-sm font-semibold bg-amber-100 text-amber-800 border border-amber-200";
+        el.feedback.textContent = "Lengkapi semua potongan kata terlebih dahulu ya.";
+        return;
+      }
+
+      if (userAnswer === expected) {
+        setDropZoneState("correct");
+        el.feedback.className = "mt-4 p-4 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200";
+        el.feedback.textContent = "MasyaAllah, urutan ayat sudah benar!";
+        if (!checkedCorrect) {
+          score += 10;
+          completed += 1;
+          checkedCorrect = true;
+          saveProgress();
+          render();
+        }
+        playAyahAudio();
+      } else {
+        setDropZoneState("wrong");
+        el.feedback.className = "mt-4 p-4 rounded-xl text-sm font-semibold bg-rose-100 text-rose-800 border border-rose-200";
+        el.feedback.textContent = "Urutannya belum tepat. Ketuk kata di kotak jawaban untuk menukar posisinya.";
+      }
+    });
+
+    // Reset progres murojaah lokal
+    el.btnResetProgress.addEventListener("click", () => {
+      score = 0;
+      completed = 0;
+      surahIdx = 0;
+      ayahIdx = 0;
+      localStorage.removeItem(PROGRESS_KEY);
+      el.surahSelect.value = "0";
+      loadAyah();
+      showToast("Progres murojaah berhasil direset ke awal.", "info");
+    });
+
+    // Bantuan 1 kata berikutnya
+    el.btnHint.addEventListener("click", () => {
+      const nextExpectedWord = targetWords[chosenIndices.length];
+      if (!nextExpectedWord) return;
+      const bankIdx = shuffledWords.findIndex(
+        (item, i) => item.word === nextExpectedWord && !chosenIndices.includes(i)
+      );
+      if (bankIdx !== -1) {
+        chosenIndices.push(bankIdx);
+        setDropZoneState("neutral");
+        render();
+      }
+    });
+
+    // Acak ulang
+    el.btnReset.addEventListener("click", () => loadAyah());
+
+    // Ayat berikutnya
+    el.btnNext.addEventListener("click", () => {
+      const total = surahs[surahIdx].ayahs.length;
+      if (ayahIdx + 1 < total) {
+        ayahIdx += 1;
+      } else {
+        surahIdx = (surahIdx + 1) % surahs.length;
+        ayahIdx = 0;
+        el.surahSelect.value = String(surahIdx);
+      }
+      loadAyah();
+    });
+
+    // Ganti surah
+    el.surahSelect.addEventListener("change", (e) => {
+      surahIdx = Number(e.target.value);
+      ayahIdx = 0;
+      loadAyah();
+    });
+
+    // Pilih ayat langsung di dalam surah
+    el.ayahSelect.addEventListener("change", (e) => {
+      ayahIdx = Number(e.target.value);
+      loadAyah();
+    });
+
+    // Buka / tutup panel Mode Guru
+    el.btnToggleTeacher.addEventListener("click", () => {
+      el.teacherPanel.classList.toggle("hidden");
+    });
+
+    // Simpan surah manual
+    el.btnSaveSurah.addEventListener("click", () => {
+      const name = el.newSurahName.value.trim();
+      const ayahs = el.newSurahAyat.value
+        .split("\n")
+        .map(line => line.trim())
+        .filter(Boolean);
+
+      if (!name || ayahs.length === 0) {
+        showToast("Isi nama surah dan minimal satu baris ayat.", "error");
+        return;
+      }
+
+      const existingIdx = surahs.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
+      if (existingIdx >= 0) {
+        surahs[existingIdx].ayahs = ayahs;
+        surahIdx = existingIdx;
+      } else {
+        surahs.push({ name, ayahs });
+        surahIdx = surahs.length - 1;
+      }
+
+      saveSurahs();
+      populateSurahSelect();
+      ayahIdx = 0;
+      loadAyah();
+      el.newSurahName.value = "";
+      el.newSurahAyat.value = "";
+      showToast(`Surah ${name} berhasil disimpan!`, "success");
+    });
+
+    // Kembalikan data bawaan
+    el.btnResetData.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      surahs = JSON.parse(JSON.stringify(DEFAULT_SURAHS));
+      surahIdx = 0;
+      ayahIdx = 0;
+      populateSurahSelect();
+      loadAyah();
+      showToast("Data surah dikembalikan ke bawaan.", "info");
+    });
+
+    // Impor file JSON
+    el.importJsonFile.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed) || parsed.length === 0) {
+            showToast("Format JSON tidak valid. Pastikan berupa array surah.", "error");
+            return;
+          }
+
+          const validSurahs = parsed
+            .filter(s => s && typeof s.name === "string" && Array.isArray(s.ayahs) && s.ayahs.length > 0)
+            .map(s => ({
+              name: s.name.trim(),
+              ayahs: s.ayahs.map(a => String(a).trim()).filter(Boolean)
+            }));
+
+          if (validSurahs.length === 0) {
+            showToast("Tidak ada data surah yang sesuai format.", "error");
+            return;
+          }
+
+          surahs = validSurahs;
+          saveSurahs();
+          surahIdx = 0;
+          ayahIdx = 0;
+          populateSurahSelect();
+          loadAyah();
+          showToast(`Berhasil memuat ${validSurahs.length} surah!`, "success");
+        } catch (err) {
+          showToast("Gagal membaca file JSON. Periksa kembali format filenya.", "error");
+        } finally {
+          el.importJsonFile.value = "";
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+    });
+
+    // Ekspor data JSON
+    el.btnExportJson.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(surahs, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bank-soal-juz30.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Data surah berhasil diekspor!", "success");
+    });
+
+    // Unduh otomatis seluruh 37 Surah Juz 30 (An-Nas s.d. An-Naba') per kata resmi dari API Quran.com
+    el.btnFetchJuz30.addEventListener("click", async () => {
+      el.btnFetchJuz30.disabled = true;
+      el.btnFetchJuz30.classList.add("opacity-60");
+      el.fetchProgress.classList.remove("hidden");
+      const loaded = [];
+
+      try {
+        for (let i = 0; i < JUZ30_META.length; i++) {
+          const meta = JUZ30_META[i];
+          el.fetchProgress.textContent = `Mengunduh dari Quran.com (${i + 1}/37): QS. ${meta.name}...`;
+          const res = await fetch(
+            `https://api.quran.com/api/v4/verses/by_chapter/${meta.num}?language=id&words=true&word_fields=text_uthmani,char_type_name&per_page=100`
+          );
+          if (!res.ok) throw new Error(`Gagal memuat QS. ${meta.name}`);
+          const json = await res.json();
+          const ayahs = [];
+          const wordsByAyah = [];
+
+          (json?.verses || []).forEach((v) => {
+            // Ambil hanya potongan kata asli (char_type_name === "word"), lewati nomor ayat ("end")
+            const wList = (v.words || [])
+              .filter((w) => w.char_type_name === "word" && w.text_uthmani)
+              .map((w) => String(w.text_uthmani).trim())
+              .filter(Boolean);
+
+            if (wList.length > 0) {
+              ayahs.push(wList.join(" "));
+              wordsByAyah.push(wList);
+            }
+          });
+
+          if (ayahs.length > 0) {
+            loaded.push({ name: meta.name, ayahs, wordsByAyah });
+          }
+        }
+
+        if (loaded.length > 0) {
+          surahs = cleanSurahList(loaded);
+          saveSurahs();
+          surahIdx = 0;
+          ayahIdx = 0;
+          populateSurahSelect();
+          loadAyah();
+          el.fetchProgress.textContent = `Selesai! ${loaded.length} surah (potongan kata resmi Quran.com) tersimpan offline.`;
+          showToast(`Berhasil memuat ${loaded.length} surah dari Quran.com!`, "success");
+        }
+      } catch (err) {
+        el.fetchProgress.textContent = "Gagal mengunduh dari Quran.com. Pastikan perangkat terhubung ke internet.";
+        showToast("Gagal mengunduh data dari Quran.com. Periksa koneksi internet.", "error");
+      } finally {
+        el.btnFetchJuz30.disabled = false;
+        el.btnFetchJuz30.classList.remove("opacity-60");
+      }
+    });
+
+    // Inisialisasi awal
+    loadProgress();
+    populateSurahSelect();
+    loadAyah();
+
+    // Daftarkan Web App Manifest dinamis agar siap di-install sebagai aplikasi di Android (PWA)
+    (function setupPwaManifest() {
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f766e"/><text x="96" y="122" font-size="96" text-anchor="middle" fill="#ffffff">📖</text></svg>`;
+        const iconUrl = "data:image/svg+xml," + encodeURIComponent(iconSvg);
+        const manifest = {
+          name: "Latihan Murojaah Juz 30",
+          short_name: "Murojaah 30",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#ecfdf5",
+          theme_color: "#0f766e",
+          orientation: "portrait",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const manifestLink = document.getElementById("pwaManifest");
+        if (manifestLink) {
+          manifestLink.setAttribute("href", URL.createObjectURL(blob));
+        }
+      } catch (e) {
+        console.warn("Manifest PWA tidak dapat dibuat:", e);
+      }
+    })();
+
+    // Tangkap event install PWA di Android Chrome agar tombol "Install App" muncul otomatis
+    let deferredInstallPrompt = null;
+    const btnInstallApp = document.getElementById("btnInstallApp");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (btnInstallApp) btnInstallApp.classList.remove("hidden");
+    });
+
+    if (btnInstallApp) {
+      btnInstallApp.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") {
+          showToast("Aplikasi sedang di-install ke layar utama Android!", "success");
+        }
+        deferredInstallPrompt = null;
+        btnInstallApp.classList.add("hidden");
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      if (btnInstallApp) btnInstallApp.classList.add("hidden");
+      showToast("Berhasil! Aplikasi Murojaah Juz 30 sudah ter-install.", "success");
+    });
+  </script>
+</body>
+</html>
