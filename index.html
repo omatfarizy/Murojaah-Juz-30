@@ -97,6 +97,45 @@
     <!-- Area Notifikasi / Toast (Pengganti alert) -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
+    <!-- Landing Page / Halaman Awal Aplikasi -->
+    <section id="landingPage" class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 text-center space-y-6">
+      <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white text-4xl flex items-center justify-center shadow-lg">
+        📖
+      </div>
+      <div class="space-y-2 max-w-lg mx-auto">
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Selamat Datang di Murojaah Juz 30</h2>
+        <p class="text-sm text-slate-500">
+          Latihan menyusun potongan ayat Juz 30 dari kanan ke kiri sesuai mushaf Utsmani. Pilih menu di bawah untuk memulai.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-2">
+        <button id="btnStartMurojaah"
+          class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl p-5 shadow-md hover:shadow-lg transition flex flex-col items-center gap-2">
+          <span class="text-3xl">🚀</span>
+          <span class="font-bold text-base">Mulai Murojaah</span>
+          <span class="text-xs text-emerald-100">Langsung berlatih susun ayat</span>
+        </button>
+
+        <button id="btnOpenTeacherFromHome"
+          class="bg-teal-50 hover:bg-teal-100 text-teal-900 border-2 border-teal-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col items-center gap-2">
+          <span class="text-3xl">🛠️</span>
+          <span class="font-bold text-base">Mode Guru</span>
+          <span class="text-xs text-teal-700">Kelola surah &amp; login Google</span>
+        </button>
+
+        <button id="btnOpenHistoryFromHome"
+          class="bg-amber-50 hover:bg-amber-100 text-amber-900 border-2 border-amber-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col items-center gap-2">
+          <span class="text-3xl">🕒</span>
+          <span class="font-bold text-base">Riwayat</span>
+          <span class="text-xs text-amber-700">Lihat capaian terakhir</span>
+        </button>
+      </div>
+
+      <div id="landingLastProgress" class="hidden text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 rounded-full px-4 py-2 inline-block">
+      </div>
+    </section>
+
     <!-- Modal / Halaman Login Google & Mode Guru -->
     <div id="googleLoginModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-md p-6 sm:p-7 space-y-5 relative">
@@ -126,10 +165,15 @@
     </div>
 
     <!-- Kartu Latihan -->
-    <section class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-7">
+    <section id="practiceSection" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-7">
       <!-- Info Surah, Ayat, dan Skor -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btnBackHome"
+            class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3 py-1.5 rounded-full transition"
+            title="Kembali ke halaman awal">
+            🏠 Beranda
+          </button>
           <span id="surahBadge" class="bg-teal-50 text-teal-800 border border-teal-200 px-3 py-1 rounded-full text-sm font-bold">
             QS. An-Nas
           </span>
@@ -221,33 +265,6 @@
         </button>
       </div>
 
-      <!-- Area Login (Muncul saat belum login) -->
-      <div id="googleLoginCard" class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-4">
-        <div>
-          <h3 class="text-sm font-bold text-sky-900">🔐 Login Mudah Mode Guru</h3>
-          <p class="text-xs text-sky-800 mt-0.5">
-            Masuk dengan <strong>Nama &amp; PIN Guru</strong> (PIN bawaan: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-sky-900">1234</code>) untuk langsung membuka seluruh <strong>37 surah Juz 30</strong> &amp; fitur guru—tanpa perlu setup Google Client ID.
-          </p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="quickLoginName" type="text" placeholder="Nama Guru (opsional)"
-            class="px-3 py-2 rounded-xl border border-sky-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          <input id="quickLoginPin" type="password" inputmode="numeric" placeholder="PIN Guru (1234)"
-            class="px-3 py-2 rounded-xl border border-sky-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
-          <button id="btnQuickLogin"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2 rounded-xl shadow-sm transition">
-            ✓ Masuk Sekarang
-          </button>
-        </div>
-
-        <details class="pt-2 border-t border-sky-200/80">
-          <summary class="text-xs font-semibold text-sky-800 cursor-pointer hover:underline">
-            Opsi Lanjutan: Login dengan Akun Google (memerlukan Client ID)
-          </summary>
-          <div class="mt-3 space-y-2">
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input id="googleClientIdInput" type="text" placeholder="Tempel Client ID Google (contoh: 12345-abc.apps.googleusercontent.com)"
-                class="flex-1 px-3 py-2 rounded-xl border border-sky-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
       <!-- Area Login Google (Muncul saat belum login) -->
       <div id="googleLoginCard" class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-3">
         <div>
@@ -457,7 +474,6 @@
     const AUTH_KEY = "murojaah_juz30_google_user_v1";
     const DEFAULT_GOOGLE_CLIENT_ID = "836690605250-pnflocv1krn8bgceu9ndrhpufmk5ip0d.apps.googleusercontent.com";
     const GUEST_SURAH_LIMIT = 9;
-    const DEFAULT_TEACHER_PIN = "1234";
 
     function stripBasmalah(text) {
       if (!text) return "";
@@ -541,6 +557,13 @@
 
     // Referensi seluruh elemen DOM
     const el = {
+      landingPage: document.getElementById("landingPage"),
+      practiceSection: document.getElementById("practiceSection"),
+      btnStartMurojaah: document.getElementById("btnStartMurojaah"),
+      btnOpenTeacherFromHome: document.getElementById("btnOpenTeacherFromHome"),
+      btnOpenHistoryFromHome: document.getElementById("btnOpenHistoryFromHome"),
+      btnBackHome: document.getElementById("btnBackHome"),
+      landingLastProgress: document.getElementById("landingLastProgress"),
       surahSelect: document.getElementById("surahSelect"),
       ayahSelect: document.getElementById("ayahSelect"),
       surahBadge: document.getElementById("surahBadge"),
@@ -598,6 +621,7 @@
     let score = 0;
     let completed = 0;
     let checkedCorrect = false;
+    let isFetchingJuz30 = false;
 
     function loadGoogleUser() {
       try {
@@ -648,6 +672,8 @@
         el.googleLoginCard.classList.add("hidden");
         el.btnGoogleLogout.classList.remove("hidden");
         el.teacherControls.classList.remove("hidden");
+        // Otomatis unduh seluruh 37 surah jika data lokal masih kurang dari 37
+        autoFetchJuz30IfNeeded();
       } else {
         if (el.btnHeaderLogin) el.btnHeaderLogin.classList.remove("hidden");
         el.userBadge.classList.add("hidden");
@@ -995,10 +1021,58 @@
 
     // Buka / tutup panel Mode Guru
     el.btnToggleTeacher.addEventListener("click", () => {
+      el.landingPage.classList.add("hidden");
+      el.practiceSection.classList.remove("hidden");
       el.teacherPanel.classList.toggle("hidden");
       if (!el.teacherPanel.classList.contains("hidden")) {
         el.teacherPanel.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+    });
+
+    // Navigasi dari Landing Page (Halaman Awal)
+    function updateLandingSummary() {
+      const currentSurah = surahs[surahIdx];
+      if (currentSurah && (completed > 0 || score > 0 || surahIdx > 0 || ayahIdx > 0)) {
+        el.landingLastProgress.textContent = `Capaian terakhir: QS. ${currentSurah.name} Ayat ${ayahIdx + 1} • Skor: ${score} • Selesai: ${completed}`;
+        el.landingLastProgress.classList.remove("hidden");
+      } else {
+        el.landingLastProgress.classList.add("hidden");
+      }
+    }
+
+    el.btnStartMurojaah.addEventListener("click", () => {
+      el.landingPage.classList.add("hidden");
+      el.practiceSection.classList.remove("hidden");
+      el.teacherPanel.classList.add("hidden");
+      loadAyah();
+    });
+
+    el.btnOpenTeacherFromHome.addEventListener("click", () => {
+      el.landingPage.classList.add("hidden");
+      el.practiceSection.classList.remove("hidden");
+      el.teacherPanel.classList.remove("hidden");
+      el.teacherPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    el.btnOpenHistoryFromHome.addEventListener("click", () => {
+      el.landingPage.classList.add("hidden");
+      el.practiceSection.classList.remove("hidden");
+      el.teacherPanel.classList.add("hidden");
+      const currentSurah = surahs[surahIdx];
+      if (currentSurah) {
+        el.historyText.textContent = `Capaian terakhir: QS. ${currentSurah.name} Ayat ${ayahIdx + 1} • Skor: ${score} • Selesai: ${completed} ayat.`;
+      } else {
+        el.historyText.textContent = "Belum ada riwayat murojaah tersimpan.";
+      }
+      el.historyBox.classList.remove("hidden");
+      el.historyBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    el.btnBackHome.addEventListener("click", () => {
+      el.practiceSection.classList.add("hidden");
+      el.teacherPanel.classList.add("hidden");
+      updateLandingSummary();
+      el.landingPage.classList.remove("hidden");
     });
 
     // Buka modal Login Google dari header
@@ -1151,16 +1225,28 @@
     });
 
     // Unduh otomatis seluruh 37 Surah Juz 30 (An-Nas s.d. An-Naba') per kata resmi dari API Quran.com
-    el.btnFetchJuz30.addEventListener("click", async () => {
-      el.btnFetchJuz30.disabled = true;
-      el.btnFetchJuz30.classList.add("opacity-60");
-      el.fetchProgress.classList.remove("hidden");
+    async function fetchAllJuz30Surahs(isAuto = false) {
+      if (isFetchingJuz30) return;
+      isFetchingJuz30 = true;
+
+      if (el.btnFetchJuz30) {
+        el.btnFetchJuz30.disabled = true;
+        el.btnFetchJuz30.classList.add("opacity-60");
+      }
+      if (el.fetchProgress) {
+        el.fetchProgress.classList.remove("hidden");
+      }
+      if (isAuto) {
+        showToast("Memuat otomatis seluruh 37 surah Juz 30 dari Quran.com...", "info");
+      }
       const loaded = [];
 
       try {
         for (let i = 0; i < JUZ30_META.length; i++) {
           const meta = JUZ30_META[i];
-          el.fetchProgress.textContent = `Mengunduh dari Quran.com (${i + 1}/37): QS. ${meta.name}...`;
+          if (el.fetchProgress) {
+            el.fetchProgress.textContent = `Mengunduh dari Quran.com (${i + 1}/37): QS. ${meta.name}...`;
+          }
           const res = await fetch(
             `https://api.quran.com/api/v4/verses/by_chapter/${meta.num}?language=id&words=true&word_fields=text_uthmani,char_type_name&per_page=100`
           );
@@ -1190,26 +1276,44 @@
         if (loaded.length > 0) {
           surahs = cleanSurahList(loaded);
           saveSurahs();
-          surahIdx = 0;
-          ayahIdx = 0;
+          if (surahIdx >= surahs.length) {
+            surahIdx = 0;
+            ayahIdx = 0;
+          }
           populateSurahSelect();
           loadAyah();
-          el.fetchProgress.textContent = `Selesai! ${loaded.length} surah (potongan kata resmi Quran.com) tersimpan offline.`;
-          showToast(`Berhasil memuat ${loaded.length} surah dari Quran.com!`, "success");
+          if (el.fetchProgress) {
+            el.fetchProgress.textContent = `Selesai! ${loaded.length} surah (potongan kata resmi Quran.com) tersimpan offline.`;
+          }
+          showToast(`Berhasil memuat seluruh ${loaded.length} surah dari Quran.com!`, "success");
         }
       } catch (err) {
-        el.fetchProgress.textContent = "Gagal mengunduh dari Quran.com. Pastikan perangkat terhubung ke internet.";
+        if (el.fetchProgress) {
+          el.fetchProgress.textContent = "Gagal mengunduh dari Quran.com. Pastikan perangkat terhubung ke internet.";
+        }
         showToast("Gagal mengunduh data dari Quran.com. Periksa koneksi internet.", "error");
       } finally {
-        el.btnFetchJuz30.disabled = false;
-        el.btnFetchJuz30.classList.remove("opacity-60");
+        isFetchingJuz30 = false;
+        if (el.btnFetchJuz30) {
+          el.btnFetchJuz30.disabled = false;
+          el.btnFetchJuz30.classList.remove("opacity-60");
+        }
       }
-    });
+    }
+
+    function autoFetchJuz30IfNeeded() {
+      if (currentUser && surahs.length < JUZ30_META.length && !isFetchingJuz30) {
+        fetchAllJuz30Surahs(true);
+      }
+    }
+
+    el.btnFetchJuz30.addEventListener("click", () => fetchAllJuz30Surahs(false));
 
     // Inisialisasi awal
     loadProgress();
     renderGoogleAuthUI();
     loadAyah();
+    updateLandingSummary();
 
     // Render ulang tombol Google setelah script GIS selesai dimuat
     window.addEventListener("load", () => {
