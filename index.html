@@ -66,14 +66,18 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <select id="surahSelect" aria-label="Pilih Surah"
-          class="bg-white text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-teal-200 focus:outline-none focus:ring-2 focus:ring-amber-400">
+          class="hidden bg-white text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-teal-200 focus:outline-none focus:ring-2 focus:ring-amber-400">
         </select>
         <select id="ayahSelect" aria-label="Pilih Ayat"
-          class="bg-white text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-teal-200 focus:outline-none focus:ring-2 focus:ring-amber-400">
+          class="hidden bg-white text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-teal-200 focus:outline-none focus:ring-2 focus:ring-amber-400">
         </select>
         <button id="btnToggleTeacher"
           class="bg-white/15 hover:bg-white/25 text-white text-sm font-semibold px-3.5 py-2 rounded-xl border border-white/30 transition">
           🛠️ Mode Guru
+        </button>
+        <button id="btnHeaderReadSurah"
+          class="bg-white/15 hover:bg-white/25 text-white text-sm font-semibold px-3.5 py-2 rounded-xl border border-white/30 transition">
+          🎧 Baca Surah
         </button>
         <button id="btnHeaderLogin"
           class="bg-amber-400 hover:bg-amber-500 text-slate-900 text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
@@ -102,19 +106,19 @@
       <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white text-4xl flex items-center justify-center shadow-lg">
         📖
       </div>
-      <div class="space-y-2 max-w-lg mx-auto">
-        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Selamat Datang di Murojaah Juz 30</h2>
-        <p class="text-sm text-slate-500">
-          Latihan menyusun potongan ayat Juz 30 dari kanan ke kiri sesuai mushaf Utsmani. Pilih menu di bawah untuk memulai.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto pt-2">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto pt-2">
         <button id="btnStartMurojaah"
           class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl p-5 shadow-md hover:shadow-lg transition flex flex-col items-center gap-2">
           <span class="text-3xl">🚀</span>
           <span class="font-bold text-base">Mulai Murojaah</span>
           <span class="text-xs text-emerald-100">Langsung berlatih susun ayat</span>
+        </button>
+
+        <button id="btnOpenReadSurahFromHome"
+          class="bg-sky-50 hover:bg-sky-100 text-sky-900 border-2 border-sky-200 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col items-center gap-2">
+          <span class="text-3xl">🎧</span>
+          <span class="font-bold text-base">Baca Surah</span>
+          <span class="text-xs text-sky-700">Dengar &amp; baca An-Nas → An-Naba'</span>
         </button>
 
         <button id="btnOpenTeacherFromHome"
@@ -250,6 +254,62 @@
         </div>
         <audio id="ayahAudio" controls class="w-full sm:w-auto h-10"></audio>
       </div>
+    </section>
+
+    <!-- Menu Baca & Dengarkan Surah Juz 30 (An-Nas s.d. An-Naba') -->
+    <section id="readSurahSection" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-7 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div class="flex items-center gap-2.5">
+          <button id="btnBackHomeFromRead"
+            class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3 py-1.5 rounded-full transition"
+            title="Kembali ke halaman awal">
+            🏠 Beranda
+          </button>
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">🎧 Baca Surah — Juz 30</h2>
+            <p class="text-xs text-slate-500">Urut dari QS. An-Nas sampai QS. An-Naba' lengkap dengan tulisan &amp; audio murottal.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="readSurahSelect" aria-label="Pilih Surah untuk dibaca"
+            class="bg-white text-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-teal-200 focus:outline-none focus:ring-2 focus:ring-teal-500">
+          </select>
+          <button id="btnReadPlayAll"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+            ▶ Putar Berurutan
+          </button>
+          <button id="btnReadStopAudio"
+            class="hidden bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+            ⏹ Berhenti
+          </button>
+        </div>
+      </div>
+
+      <!-- Pemutar Audio Utama untuk Menu Baca Surah -->
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-sm font-semibold text-sky-900" id="readAudioLabel">
+          Pilih ayat atau tekan "Putar Berurutan" untuk mulai mendengarkan.
+        </div>
+        <audio id="readSurahAudio" controls class="w-full sm:w-auto h-10"></audio>
+      </div>
+
+      <!-- Navigasi Surah Sebelumnya / Berikutnya -->
+      <div class="flex items-center justify-between gap-2">
+        <button id="btnReadPrevSurah"
+          class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+          ← Surah Sebelumnya
+        </button>
+        <span id="readSurahTitleBadge" class="bg-teal-50 text-teal-800 border border-teal-200 px-3.5 py-1.5 rounded-full text-sm font-bold">
+          QS. An-Nas
+        </span>
+        <button id="btnReadNextSurah"
+          class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition">
+          Surah Berikutnya →
+        </button>
+      </div>
+
+      <!-- Daftar Ayat Lengkap -->
+      <div id="readAyahList" class="space-y-3"></div>
     </section>
 
     <!-- Panel Mode Guru (Tersembunyi secara default) -->
@@ -559,7 +619,20 @@
     const el = {
       landingPage: document.getElementById("landingPage"),
       practiceSection: document.getElementById("practiceSection"),
+      readSurahSection: document.getElementById("readSurahSection"),
       btnStartMurojaah: document.getElementById("btnStartMurojaah"),
+      btnOpenReadSurahFromHome: document.getElementById("btnOpenReadSurahFromHome"),
+      btnHeaderReadSurah: document.getElementById("btnHeaderReadSurah"),
+      btnBackHomeFromRead: document.getElementById("btnBackHomeFromRead"),
+      readSurahSelect: document.getElementById("readSurahSelect"),
+      readSurahTitleBadge: document.getElementById("readSurahTitleBadge"),
+      readAyahList: document.getElementById("readAyahList"),
+      readSurahAudio: document.getElementById("readSurahAudio"),
+      readAudioLabel: document.getElementById("readAudioLabel"),
+      btnReadPlayAll: document.getElementById("btnReadPlayAll"),
+      btnReadStopAudio: document.getElementById("btnReadStopAudio"),
+      btnReadPrevSurah: document.getElementById("btnReadPrevSurah"),
+      btnReadNextSurah: document.getElementById("btnReadNextSurah"),
       btnOpenTeacherFromHome: document.getElementById("btnOpenTeacherFromHome"),
       btnOpenHistoryFromHome: document.getElementById("btnOpenHistoryFromHome"),
       btnBackHome: document.getElementById("btnBackHome"),
@@ -622,6 +695,10 @@
     let completed = 0;
     let checkedCorrect = false;
     let isFetchingJuz30 = false;
+    // State khusus Menu Baca Surah (urut dari An-Nas idx 0 sampai An-Naba' idx 36)
+    let readSurahIdx = 0;
+    let readAyahIdx = -1;
+    let readAutoPlay = false;
 
     function loadGoogleUser() {
       try {
@@ -1022,6 +1099,7 @@
     // Buka / tutup panel Mode Guru
     el.btnToggleTeacher.addEventListener("click", () => {
       el.landingPage.classList.add("hidden");
+      el.readSurahSection.classList.add("hidden");
       el.practiceSection.classList.remove("hidden");
       el.teacherPanel.classList.toggle("hidden");
       if (!el.teacherPanel.classList.contains("hidden")) {
@@ -1029,7 +1107,121 @@
       }
     });
 
-    // Navigasi dari Landing Page (Halaman Awal)
+    // =========================================================================
+    // MENU BACA SURAH (Dengar & Baca Juz 30 Urut An-Nas -> An-Naba')
+    // =========================================================================
+    function populateReadSurahSelect() {
+      if (!el.readSurahSelect) return;
+      el.readSurahSelect.innerHTML = JUZ30_META.map(
+        (m, i) => `<option value="${i}">${i + 1}. ${m.name} (${m.num})</option>`
+      ).join("");
+      el.readSurahSelect.value = String(readSurahIdx);
+    }
+
+    function stopReadAudio() {
+      readAutoPlay = false;
+      if (el.readSurahAudio) {
+        el.readSurahAudio.pause();
+      }
+      if (el.btnReadPlayAll) el.btnReadPlayAll.classList.remove("hidden");
+      if (el.btnReadStopAudio) el.btnReadStopAudio.classList.add("hidden");
+    }
+
+    async function ensureSurahAyahsForReading(idx) {
+      const meta = JUZ30_META[idx];
+      if (!meta) return [];
+      // Cek apakah sudah ada di array surahs lokal
+      const localMatch = surahs.find(
+        (s) => s.name.toLowerCase() === meta.name.toLowerCase() && Array.isArray(s.ayahs) && s.ayahs.length > 0
+      );
+      if (localMatch) return localMatch.ayahs;
+
+      // Jika belum ada di lokal (misal belum login / belum unduh semua), ambil dari API Quran.com
+      try {
+        const res = await fetch(
+          `https://api.quran.com/api/v4/verses/by_chapter/${meta.num}?language=id&words=true&word_fields=text_uthmani,char_type_name&per_page=100`
+        );
+        if (!res.ok) throw new Error("Gagal memuat surah");
+        const json = await res.json();
+        const ayahs = [];
+        (json?.verses || []).forEach((v) => {
+          const wList = (v.words || [])
+            .filter((w) => w.char_type_name === "word" && w.text_uthmani)
+            .map((w) => String(w.text_uthmani).trim())
+            .filter(Boolean);
+          if (wList.length > 0) ayahs.push(wList.join(" "));
+        });
+        return ayahs;
+      } catch (err) {
+        return [];
+      }
+    }
+
+    async function renderReadSurah(idx) {
+      readSurahIdx = Math.max(0, Math.min(JUZ30_META.length - 1, idx));
+      const meta = JUZ30_META[readSurahIdx];
+      populateReadSurahSelect();
+      el.readSurahTitleBadge.textContent = `QS. ${meta.name}`;
+      el.readAyahList.innerHTML = `<div class="text-center text-sm text-slate-500 py-6">Memuat ayat QS. ${meta.name}...</div>`;
+
+      const ayahs = await ensureSurahAyahsForReading(readSurahIdx);
+      if (!ayahs.length) {
+        el.readAyahList.innerHTML = `<div class="text-center text-sm text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-4">Gagal memuat ayat QS. ${meta.name}. Pastikan perangkat terhubung ke internet.</div>`;
+        return;
+      }
+
+      el.readAyahList.innerHTML = ayahs
+        .map((text, i) => {
+          const isActive = readAyahIdx === i;
+          return `
+            <div data-read-ayah="${i}" class="p-4 rounded-2xl border transition cursor-pointer ${
+              isActive
+                ? "bg-emerald-50 border-emerald-400 shadow-sm"
+                : "bg-slate-50/70 border-slate-200 hover:border-teal-300 hover:bg-teal-50/40"
+            }">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
+                  isActive ? "bg-emerald-600 text-white" : "bg-white border border-slate-200 text-teal-800"
+                }">Ayat ${i + 1}</span>
+                <button class="text-xs font-semibold text-teal-700 hover:text-teal-900 bg-white border border-teal-200 px-2.5 py-1 rounded-lg">
+                  ${isActive ? "🔊 Sedang diputar" : "▶ Putar"}
+                </button>
+              </div>
+              <p class="font-arabic text-2xl sm:text-3xl text-slate-900 text-right leading-[2.2]">${text}</p>
+            </div>
+          `;
+        })
+        .join("");
+
+      if (readAyahIdx >= 0) {
+        const activeEl = el.readAyahList.querySelector(`[data-read-ayah="${readAyahIdx}"]`);
+        if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    async function playReadAyah(sIdx, aIdx) {
+      readSurahIdx = sIdx;
+      const meta = JUZ30_META[readSurahIdx];
+      const ayahs = await ensureSurahAyahsForReading(readSurahIdx);
+      if (!meta || !ayahs[aIdx]) return;
+
+      readAyahIdx = aIdx;
+      await renderReadSurah(readSurahIdx);
+
+      const sPad = String(meta.num).padStart(3, "0");
+      const aPad = String(aIdx + 1).padStart(3, "0");
+      el.readAudioLabel.textContent = `Memutar QS. ${meta.name} — Ayat ${aIdx + 1} / ${ayahs.length}`;
+      el.readSurahAudio.src = `https://everyayah.com/data/Alafasy_128kbps/${sPad}${aPad}.mp3`;
+      el.readSurahAudio.play().catch(() => {
+        showToast("Ketuk tombol play pada pemutar audio untuk mendengarkan.", "info");
+      });
+    }
+
+    function setHeaderSelectorsVisible(visible) {
+      if (el.surahSelect) el.surahSelect.classList.toggle("hidden", !visible);
+      if (el.ayahSelect) el.ayahSelect.classList.toggle("hidden", !visible);
+    }
+
     function updateLandingSummary() {
       const currentSurah = surahs[surahIdx];
       if (currentSurah && (completed > 0 || score > 0 || surahIdx > 0 || ayahIdx > 0)) {
@@ -1040,55 +1232,123 @@
       }
     }
 
-    el.btnStartMurojaah.addEventListener("click", () => {
+    function openReadSurahMenu() {
+      setHeaderSelectorsVisible(true);
       el.landingPage.classList.add("hidden");
+      el.practiceSection.classList.add("hidden");
+      el.teacherPanel.classList.add("hidden");
+      el.readSurahSection.classList.remove("hidden");
+      renderReadSurah(readSurahIdx);
+    }
+
+    el.btnOpenReadSurahFromHome.addEventListener("click", openReadSurahMenu);
+    if (el.btnHeaderReadSurah) el.btnHeaderReadSurah.addEventListener("click", openReadSurahMenu);
+
+    el.btnBackHomeFromRead.addEventListener("click", () => {
+      stopReadAudio();
+      setHeaderSelectorsVisible(false);
+      el.readSurahSection.classList.add("hidden");
+      updateLandingSummary();
+      el.landingPage.classList.remove("hidden");
+    });
+
+    el.readSurahSelect.addEventListener("change", () => {
+      readAyahIdx = -1;
+      stopReadAudio();
+      renderReadSurah(Number(el.readSurahSelect.value));
+    });
+
+    el.btnReadPrevSurah.addEventListener("click", () => {
+      if (readSurahIdx > 0) {
+        readAyahIdx = -1;
+        stopReadAudio();
+        renderReadSurah(readSurahIdx - 1);
+      }
+    });
+
+    el.btnReadNextSurah.addEventListener("click", () => {
+      if (readSurahIdx + 1 < JUZ30_META.length) {
+        readAyahIdx = -1;
+        stopReadAudio();
+        renderReadSurah(readSurahIdx + 1);
+      }
+    });
+
+    el.readAyahList.addEventListener("click", (e) => {
+      const card = e.target.closest("[data-read-ayah]");
+      if (!card) return;
+      const aIdx = Number(card.dataset.readAyah);
+      readAutoPlay = false;
+      playReadAyah(readSurahIdx, aIdx);
+    });
+
+    el.btnReadPlayAll.addEventListener("click", () => {
+      readAutoPlay = true;
+      el.btnReadPlayAll.classList.add("hidden");
+      el.btnReadStopAudio.classList.remove("hidden");
+      playReadAyah(readSurahIdx, readAyahIdx >= 0 ? readAyahIdx : 0);
+    });
+
+    el.btnReadStopAudio.addEventListener("click", stopReadAudio);
+
+    el.readSurahAudio.addEventListener("ended", async () => {
+      if (!readAutoPlay) return;
+      const ayahs = await ensureSurahAyahsForReading(readSurahIdx);
+      if (readAyahIdx + 1 < ayahs.length) {
+        playReadAyah(readSurahIdx, readAyahIdx + 1);
+      } else if (readSurahIdx + 1 < JUZ30_META.length) {
+        playReadAyah(readSurahIdx + 1, 0);
+      } else {
+        stopReadAudio();
+        showToast("Selesai memutar seluruh Juz 30 (An-Nas sampai An-Naba')!", "success");
+      }
+    });
+
+    // Navigasi dari Landing Page (Halaman Awal)
+    el.btnStartMurojaah.addEventListener("click", () => {
+      stopReadAudio();
+      setHeaderSelectorsVisible(true);
+      el.landingPage.classList.add("hidden");
+      el.readSurahSection.classList.add("hidden");
       el.practiceSection.classList.remove("hidden");
       el.teacherPanel.classList.add("hidden");
       loadAyah();
     });
 
     el.btnOpenTeacherFromHome.addEventListener("click", () => {
+      stopReadAudio();
+      setHeaderSelectorsVisible(true);
       el.landingPage.classList.add("hidden");
+      el.readSurahSection.classList.add("hidden");
       el.practiceSection.classList.remove("hidden");
       el.teacherPanel.classList.remove("hidden");
       el.teacherPanel.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     el.btnOpenHistoryFromHome.addEventListener("click", () => {
+      stopReadAudio();
+      setHeaderSelectorsVisible(true);
       el.landingPage.classList.add("hidden");
+      el.readSurahSection.classList.add("hidden");
       el.practiceSection.classList.remove("hidden");
       el.teacherPanel.classList.add("hidden");
-      const currentSurah = surahs[surahIdx];
-      if (currentSurah) {
-        el.historyText.textContent = `Capaian terakhir: QS. ${currentSurah.name} Ayat ${ayahIdx + 1} • Skor: ${score} • Selesai: ${completed} ayat.`;
-      } else {
-        el.historyText.textContent = "Belum ada riwayat murojaah tersimpan.";
-      }
-      el.historyBox.classList.remove("hidden");
-      el.historyBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      loadAyah();
     });
 
     el.btnBackHome.addEventListener("click", () => {
+      setHeaderSelectorsVisible(false);
       el.practiceSection.classList.add("hidden");
       el.teacherPanel.classList.add("hidden");
       updateLandingSummary();
       el.landingPage.classList.remove("hidden");
     });
 
-    // Buka modal Login Google dari header
-    if (el.btnHeaderLogin && el.googleLoginModal) {
-      el.btnHeaderLogin.addEventListener("click", () => {
-        el.googleLoginModal.classList.remove("hidden");
-        initGoogleSignInButton(DEFAULT_GOOGLE_CLIENT_ID);
-      });
-    }
-
     // Tampilkan / sembunyikan riwayat capaian terakhir murojaah
     if (el.btnHistory && el.historyBox) {
       el.btnHistory.addEventListener("click", () => {
         const currentSurah = surahs[surahIdx];
         if (currentSurah) {
-          el.historyText.textContent = `Capaian terakhir: QS. ${currentSurah.name} Ayat ${ayahIdx + 1} • Skor: ${score} • Selesai: ${completed} ayat.`;
+          el.historyText.textContent = `Capaian terakhir: QS. ${currentSurah.name} Ayat ${ayahIdx + 1} | Skor: ${score} | Selesai: ${completed} ayat`;
         } else {
           el.historyText.textContent = "Belum ada riwayat murojaah tersimpan.";
         }
@@ -1313,6 +1573,7 @@
     loadProgress();
     renderGoogleAuthUI();
     loadAyah();
+    setHeaderSelectorsVisible(false);
     updateLandingSummary();
 
     // Render ulang tombol Google setelah script GIS selesai dimuat
