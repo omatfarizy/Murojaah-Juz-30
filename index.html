@@ -9,13 +9,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Murojaah Juz 30" />
   <link id="pwaManifest" rel="manifest" />
-  <title>Latihan Murojaah Juz 30 - Susun Kata</title>
+  <title>Murojaah Juz 30</title>
   <!-- Tailwind CSS untuk tampilan responsif dan modern -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter untuk teks UI dan Amiri Quran / Scheherazade New untuk teks Utsmani Quran.com -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Inter:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- Google Identity Services untuk Login Akun Google -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     body {
       font-family: "Inter", system-ui, -apple-system, sans-serif;
@@ -57,7 +59,7 @@
           📖
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-bold leading-tight">Latihan Murojaah Juz 30</h1>
+          <h1 class="text-lg sm:text-xl font-bold leading-tight">Murojaah Juz 30</h1>
           <p class="text-xs text-teal-100">Susun potongan kata ayat dari kanan ke kiri</p>
         </div>
       </div>
@@ -73,6 +75,14 @@
           class="bg-white/15 hover:bg-white/25 text-white text-sm font-semibold px-3.5 py-2 rounded-xl border border-white/30 transition">
           🛠️ Mode Guru
         </button>
+        <button id="btnHeaderLogin"
+          class="bg-amber-400 hover:bg-amber-500 text-slate-900 text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+          🔐 Login Guru
+        </button>
+        <div id="userBadge" class="hidden items-center gap-2 bg-white/15 border border-white/30 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-white">
+          <img id="userAvatar" src="" alt="Foto" class="w-5 h-5 rounded-full hidden" />
+          <span id="userNameText">Guru</span>
+        </div>
         <button id="btnInstallApp"
           class="hidden bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
           📲 Install App
@@ -87,25 +97,66 @@
     <!-- Area Notifikasi / Toast (Pengganti alert) -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
+    <!-- Modal / Halaman Login Google & Mode Guru -->
+    <div id="googleLoginModal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 w-full max-w-md p-6 sm:p-7 space-y-5 relative">
+        <button id="btnCloseLoginModal"
+          class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center transition"
+          aria-label="Tutup halaman login">
+          ✕
+        </button>
+
+        <div class="text-center space-y-1.5 pt-1">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-600 text-white text-2xl flex items-center justify-center shadow-md">
+            📖
+          </div>
+          <h2 class="text-xl font-bold text-slate-800">Masuk ke Murojaah Juz 30</h2>
+          <p class="text-xs text-slate-500">Login untuk membuka seluruh <strong>37 surah Juz 30</strong> &amp; fitur <strong>Mode Guru</strong>.</p>
+        </div>
+
+        <!-- Area Login Google Utama -->
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-3 text-center">
+          <p class="text-xs font-semibold text-sky-900">Masuk dengan Akun Google</p>
+          <div id="modalGoogleBtnContainer" class="flex justify-center min-h-[44px] items-center"></div>
+          <p id="modalGoogleStatusText" class="text-[11px] text-sky-700">
+            Menyiapkan tombol Google...
+          </p>
+        </div>
+      </div>
+    </div>
+
     <!-- Kartu Latihan -->
     <section class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-7">
       <!-- Info Surah, Ayat, dan Skor -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div class="flex flex-wrap items-center gap-2">
           <span id="surahBadge" class="bg-teal-50 text-teal-800 border border-teal-200 px-3 py-1 rounded-full text-sm font-bold">
-            QS. Al-Ikhlas
+            QS. An-Nas
           </span>
           <span id="ayahBadge" class="bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1 rounded-full text-sm font-bold">
-            Ayat 1 / 4
+            Ayat 1 / 6
           </span>
         </div>
         <div id="scoreText" class="text-sm font-bold text-teal-800 bg-slate-100 px-3.5 py-1.5 rounded-full">
           Skor: 0 | Selesai: 0
         </div>
+        <button id="btnHistory"
+          class="text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1.5 rounded-full transition"
+          title="Lihat riwayat capaian terakhir murojaah">
+          🕒 Riwayat Terakhir
+        </button>
         <button id="btnResetProgress"
           class="text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-full transition"
           title="Hapus progres dan mulai ulang dari awal">
           ↺ Reset Progres
+        </button>
+      </div>
+
+      <!-- Panel Riwayat Terakhir Murojaah -->
+      <div id="historyBox" class="hidden mb-4 p-4 rounded-xl bg-teal-50/80 border border-teal-200 text-sm text-teal-900 flex flex-wrap items-center justify-between gap-2">
+        <div id="historyText" class="font-medium">Belum ada riwayat murojaah tersimpan.</div>
+        <button id="btnGoLastHistory" class="text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white px-3 py-1.5 rounded-lg transition">
+          Lanjutkan →
         </button>
       </div>
 
@@ -153,19 +204,66 @@
           <span>🔊</span>
           <span id="audioLabel">Dengarkan bacaan ayat ini</span>
         </div>
-        <audio id="ayahAudio" controls class="w-full sm:w-auto h-9"></audio>
+        <audio id="ayahAudio" controls class="w-full sm:w-auto h-10"></audio>
       </div>
     </section>
 
-    <!-- Panel Mode Guru -->
+    <!-- Panel Mode Guru (Tersembunyi secara default) -->
     <section id="teacherPanel" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-7 space-y-5">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
-          <h2 class="text-lg font-bold text-slate-800">🛠️ Mode Guru — Kelola Surah</h2>
-          <p class="text-sm text-slate-500">Tambah surah manual atau impor file JSON seluruh 37 surah Juz 30. Data tersimpan otomatis di perangkat ini.</p>
+          <h2 class="text-lg font-bold text-slate-800">🛠️ Mode Guru — Kelola Surah &amp; Bank Soal</h2>
+          <p class="text-xs text-slate-500">Login untuk membuka seluruh 37 surah Juz 30 serta mengelola data offline.</p>
         </div>
+        <button id="btnGoogleLogout"
+          class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3.5 py-2 rounded-xl transition">
+          ⎋ Keluar
+        </button>
       </div>
 
+      <!-- Area Login (Muncul saat belum login) -->
+      <div id="googleLoginCard" class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-4">
+        <div>
+          <h3 class="text-sm font-bold text-sky-900">🔐 Login Mudah Mode Guru</h3>
+          <p class="text-xs text-sky-800 mt-0.5">
+            Masuk dengan <strong>Nama &amp; PIN Guru</strong> (PIN bawaan: <code class="bg-white px-1.5 py-0.5 rounded font-bold text-sky-900">1234</code>) untuk langsung membuka seluruh <strong>37 surah Juz 30</strong> &amp; fitur guru—tanpa perlu setup Google Client ID.
+          </p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="quickLoginName" type="text" placeholder="Nama Guru (opsional)"
+            class="px-3 py-2 rounded-xl border border-sky-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <input id="quickLoginPin" type="password" inputmode="numeric" placeholder="PIN Guru (1234)"
+            class="px-3 py-2 rounded-xl border border-sky-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <button id="btnQuickLogin"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2 rounded-xl shadow-sm transition">
+            ✓ Masuk Sekarang
+          </button>
+        </div>
+
+        <details class="pt-2 border-t border-sky-200/80">
+          <summary class="text-xs font-semibold text-sky-800 cursor-pointer hover:underline">
+            Opsi Lanjutan: Login dengan Akun Google (memerlukan Client ID)
+          </summary>
+          <div class="mt-3 space-y-2">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="googleClientIdInput" type="text" placeholder="Tempel Client ID Google (contoh: 12345-abc.apps.googleusercontent.com)"
+                class="flex-1 px-3 py-2 rounded-xl border border-sky-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+      <!-- Area Login Google (Muncul saat belum login) -->
+      <div id="googleLoginCard" class="bg-sky-50 border border-sky-200 rounded-xl p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-sky-900">🔐 Login dengan Akun Google</h3>
+          <p class="text-xs text-sky-800 mt-0.5">
+            Masuk dengan akun Google Anda untuk membuka seluruh <strong>37 surah Juz 30</strong> &amp; fitur <strong>Mode Guru</strong>.
+          </p>
+        </div>
+        <div id="googleBtnContainer" class="pt-1"></div>
+        <p id="googleStatusText" class="text-xs font-medium text-sky-800">
+          Status: Belum login (akses terbatas 9 surah).
+        </p>
+      </div>
+
+      <!-- Kontrol Khusus Guru (Terkunci sebelum login Google) -->
+      <div id="teacherControls" class="hidden space-y-5">
       <!-- Form Tambah / Edit Surah Manual -->
       <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
         <div>
@@ -210,6 +308,7 @@
           </button>
         </div>
         <div id="fetchProgress" class="hidden text-xs font-semibold text-emerald-800"></div>
+      </div>
       </div>
     </section>
 
@@ -261,7 +360,7 @@
       { num: 78, name: "An-Naba'" }
     ];
 
-    // Data bawaan awal (diurutkan dari An-Nas ke Al-Fil untuk langsung dipakai offline)
+    // Data bawaan awal (9 surah pertama dari An-Nas ke Quraisy untuk langsung dipakai offline)
     const DEFAULT_SURAHS = [
       {
         name: "An-Nas",
@@ -355,8 +454,11 @@
 
     const STORAGE_KEY = "murojaah_juz30_surahs_v2";
     const PROGRESS_KEY = "murojaah_juz30_progress_v1";
+    const AUTH_KEY = "murojaah_juz30_google_user_v1";
+    const DEFAULT_GOOGLE_CLIENT_ID = "836690605250-pnflocv1krn8bgceu9ndrhpufmk5ip0d.apps.googleusercontent.com";
+    const GUEST_SURAH_LIMIT = 9;
+    const DEFAULT_TEACHER_PIN = "1234";
 
-    // Menghapus awalan Bismillahirrahmanirrahim (semua varian Utsmani, Imlai, & harakat) pada ayat pertama
     function stripBasmalah(text) {
       if (!text) return "";
       let cleaned = String(text).replace(/^\uFEFF/, "").trim();
@@ -398,6 +500,45 @@
       });
     }
 
+    function loadSurahs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return cleanSurahList(parsed);
+          }
+        }
+      } catch (e) {
+        console.warn("Gagal memuat data surah dari localStorage:", e);
+      }
+      return cleanSurahList(JSON.parse(JSON.stringify(DEFAULT_SURAHS)));
+    }
+
+    function saveSurahs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(surahs));
+      } catch (e) {
+        console.warn("Gagal menyimpan data surah:", e);
+      }
+    }
+
+    function showToast(message, type = "info") {
+      if (!el.toastContainer) return;
+      const colors = {
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        info: "bg-slate-800 text-white"
+      };
+      const toast = document.createElement("div");
+      toast.className = `toast-enter px-4 py-3 rounded-xl shadow-lg text-sm font-medium ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3200);
+    }
+
     // Referensi seluruh elemen DOM
     const el = {
       surahSelect: document.getElementById("surahSelect"),
@@ -405,6 +546,10 @@
       surahBadge: document.getElementById("surahBadge"),
       ayahBadge: document.getElementById("ayahBadge"),
       scoreText: document.getElementById("scoreText"),
+      btnHistory: document.getElementById("btnHistory"),
+      historyBox: document.getElementById("historyBox"),
+      historyText: document.getElementById("historyText"),
+      btnGoLastHistory: document.getElementById("btnGoLastHistory"),
       btnResetProgress: document.getElementById("btnResetProgress"),
       dropZone: document.getElementById("dropZone"),
       wordBank: document.getElementById("wordBank"),
@@ -414,6 +559,19 @@
       ayahAudio: document.getElementById("ayahAudio"),
       teacherPanel: document.getElementById("teacherPanel"),
       btnToggleTeacher: document.getElementById("btnToggleTeacher"),
+      btnHeaderLogin: document.getElementById("btnHeaderLogin"),
+      googleLoginModal: document.getElementById("googleLoginModal"),
+      btnCloseLoginModal: document.getElementById("btnCloseLoginModal"),
+      modalGoogleBtnContainer: document.getElementById("modalGoogleBtnContainer"),
+      modalGoogleStatusText: document.getElementById("modalGoogleStatusText"),
+      userBadge: document.getElementById("userBadge"),
+      userAvatar: document.getElementById("userAvatar"),
+      userNameText: document.getElementById("userNameText"),
+      googleLoginCard: document.getElementById("googleLoginCard"),
+      googleBtnContainer: document.getElementById("googleBtnContainer"),
+      googleStatusText: document.getElementById("googleStatusText"),
+      btnGoogleLogout: document.getElementById("btnGoogleLogout"),
+      teacherControls: document.getElementById("teacherControls"),
       btnCheck: document.getElementById("btnCheck"),
       btnHint: document.getElementById("btnHint"),
       btnReset: document.getElementById("btnReset"),
@@ -431,6 +589,7 @@
 
     // State aplikasi
     let surahs = loadSurahs();
+    let currentUser = loadGoogleUser();
     let surahIdx = 0;
     let ayahIdx = 0;
     let targetWords = [];
@@ -440,41 +599,118 @@
     let completed = 0;
     let checkedCorrect = false;
 
-    function showToast(message, type = "info") {
-      const colors = {
-        success: "bg-emerald-600 text-white",
-        error: "bg-rose-600 text-white",
-        info: "bg-slate-800 text-white"
-      };
-      const toast = document.createElement("div");
-      toast.className = `toast-enter px-4 py-3 rounded-xl shadow-lg text-sm font-semibold ${colors[type] || colors.info}`;
-      toast.textContent = message;
-      el.toastContainer.appendChild(toast);
-      setTimeout(() => {
-        toast.remove();
-      }, 3200);
-    }
-
-    function loadSurahs() {
+    function loadGoogleUser() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return cleanSurahList(parsed);
-          }
-        }
+        const raw = localStorage.getItem(AUTH_KEY);
+        return raw ? JSON.parse(raw) : null;
       } catch (e) {
-        console.warn("Gagal memuat data surah lokal:", e);
+        return null;
       }
-      return cleanSurahList(JSON.parse(JSON.stringify(DEFAULT_SURAHS)));
     }
 
-    function saveSurahs() {
+    function saveGoogleUser(user) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(surahs));
-      } catch (e) {
-        console.warn("Gagal menyimpan data surah:", e);
+        if (user) localStorage.setItem(AUTH_KEY, JSON.stringify(user));
+        else localStorage.removeItem(AUTH_KEY);
+      } catch (e) {}
+    }
+
+    // Mengembalikan jumlah surah yang boleh diakses (semua jika login, maksimal 9 jika belum login)
+    function getAccessibleSurahs() {
+      return currentUser ? surahs : surahs.slice(0, GUEST_SURAH_LIMIT);
+    }
+
+    function decodeJwtPayload(token) {
+      const base64Url = token.split(".")[1];
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join("")
+      );
+      return JSON.parse(jsonPayload);
+    }
+
+    function renderGoogleAuthUI() {
+      if (currentUser) {
+        if (el.btnHeaderLogin) el.btnHeaderLogin.classList.add("hidden");
+        if (el.googleLoginModal) el.googleLoginModal.classList.add("hidden");
+        el.userBadge.classList.remove("hidden");
+        el.userBadge.classList.add("flex");
+        el.userNameText.textContent = currentUser.name || currentUser.email || "Guru";
+        if (currentUser.picture) {
+          el.userAvatar.src = currentUser.picture;
+          el.userAvatar.classList.remove("hidden");
+        } else {
+          el.userAvatar.classList.add("hidden");
+        }
+        el.googleLoginCard.classList.add("hidden");
+        el.btnGoogleLogout.classList.remove("hidden");
+        el.teacherControls.classList.remove("hidden");
+      } else {
+        if (el.btnHeaderLogin) el.btnHeaderLogin.classList.remove("hidden");
+        el.userBadge.classList.add("hidden");
+        el.userBadge.classList.remove("flex");
+        el.googleLoginCard.classList.remove("hidden");
+        el.btnGoogleLogout.classList.add("hidden");
+        el.teacherControls.classList.add("hidden");
+        if (surahIdx >= GUEST_SURAH_LIMIT) {
+          surahIdx = 0;
+          ayahIdx = 0;
+        }
+        initGoogleSignInButton(DEFAULT_GOOGLE_CLIENT_ID);
+      }
+      populateSurahSelect();
+    }
+
+    function initGoogleSignInButton(clientId) {
+      const containers = [
+        { box: el.googleBtnContainer, status: el.googleStatusText },
+        { box: el.modalGoogleBtnContainer, status: el.modalGoogleStatusText }
+      ].filter((c) => c.box);
+
+      containers.forEach((c) => (c.box.innerHTML = ""));
+      if (!clientId) return;
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+        containers.forEach((c) => {
+          if (c.status) c.status.textContent = "Menunggu layanan Google Login... (pastikan online & dibuka lewat https://)";
+        });
+        return;
+      }
+      try {
+        window.google.accounts.id.initialize({
+          client_id: clientId,
+          callback: (response) => {
+            try {
+              const payload = decodeJwtPayload(response.credential);
+              currentUser = {
+                name: payload.name,
+                email: payload.email,
+                picture: payload.picture
+              };
+              saveGoogleUser(currentUser);
+              renderGoogleAuthUI();
+              loadAyah();
+              showToast(`Selamat datang, ${currentUser.name}! Akses 37 surah & Mode Guru terbuka.`, "success");
+            } catch (err) {
+              showToast("Gagal membaca data akun Google.", "error");
+            }
+          }
+        });
+        containers.forEach((c) => {
+          window.google.accounts.id.renderButton(c.box, {
+            theme: "outline",
+            size: "large",
+            text: "signin_with",
+            shape: "pill"
+          });
+          if (c.status) c.status.textContent = "Klik tombol di atas untuk masuk dengan akun Google.";
+        });
+      } catch (err) {
+        containers.forEach((c) => {
+          if (c.status) c.status.textContent = "Client ID tidak valid atau domain belum terdaftar di Google Cloud Console.";
+        });
       }
     }
 
@@ -514,9 +750,18 @@
     }
 
     function populateSurahSelect() {
-      el.surahSelect.innerHTML = surahs
+      const list = getAccessibleSurahs();
+      if (surahIdx >= list.length) {
+        surahIdx = 0;
+        ayahIdx = 0;
+      }
+      let html = list
         .map((s, i) => `<option value="${i}">${i + 1}. ${s.name}</option>`)
         .join("");
+      if (!currentUser && surahs.length > GUEST_SURAH_LIMIT) {
+        html += `<option value="" disabled>── Login Google di Mode Guru untuk ${surahs.length - GUEST_SURAH_LIMIT} surah lainnya ──</option>`;
+      }
+      el.surahSelect.innerHTML = html;
       el.surahSelect.value = String(surahIdx);
       populateAyahSelect();
     }
@@ -686,52 +931,49 @@
       showToast("Progres murojaah berhasil direset ke awal.", "info");
     });
 
-    // Bantuan 1 kata berikutnya
-    el.btnHint.addEventListener("click", () => {
-      const nextExpectedWord = targetWords[chosenIndices.length];
-      if (!nextExpectedWord) return;
-      const bankIdx = shuffledWords.findIndex(
-        (item, i) => item.word === nextExpectedWord && !chosenIndices.includes(i)
-      );
-      if (bankIdx !== -1) {
-        chosenIndices.push(bankIdx);
-        setDropZoneState("neutral");
-        render();
+    // Tampilkan / sembunyikan riwayat capaian terakhir murojaah
+    if (el.btnHistory && el.historyBox) {
+      el.btnHistory.addEventListener("click", () => {
+        const currentSurah = surahs[surahIdx];
+        if (currentSurah) {
+          el.historyText.textContent = `Capaian terakhir: QS. ${currentSurah.name} Ayat ${ayahIdx + 1} • Skor: ${score} • Selesai: ${completed} ayat.`;
+        } else {
+          el.historyText.textContent = "Belum ada riwayat murojaah tersimpan.";
+        }
+        el.historyBox.classList.toggle("hidden");
+      });
+    }
+
+    if (el.btnGoLastHistory && el.historyBox) {
+      el.btnGoLastHistory.addEventListener("click", () => {
+        el.historyBox.classList.add("hidden");
+        loadAyah();
+        showToast("Melanjutkan dari capaian terakhir.", "info");
+      });
+    }
+
+    // Tutup modal login
+    if (el.btnCloseLoginModal && el.googleLoginModal) {
+      el.btnCloseLoginModal.addEventListener("click", () => {
+        el.googleLoginModal.classList.add("hidden");
+      });
+      el.googleLoginModal.addEventListener("click", (e) => {
+        if (e.target === el.googleLoginModal) {
+          el.googleLoginModal.classList.add("hidden");
+        }
+      });
+    }
+
+    // Keluar dari akun Google
+    el.btnGoogleLogout.addEventListener("click", () => {
+      currentUser = null;
+      saveGoogleUser(null);
+      if (window.google?.accounts?.id) {
+        window.google.accounts.id.disableAutoSelect();
       }
-    });
-
-    // Acak ulang
-    el.btnReset.addEventListener("click", () => loadAyah());
-
-    // Ayat berikutnya
-    el.btnNext.addEventListener("click", () => {
-      const total = surahs[surahIdx].ayahs.length;
-      if (ayahIdx + 1 < total) {
-        ayahIdx += 1;
-      } else {
-        surahIdx = (surahIdx + 1) % surahs.length;
-        ayahIdx = 0;
-        el.surahSelect.value = String(surahIdx);
-      }
+      renderGoogleAuthUI();
       loadAyah();
-    });
-
-    // Ganti surah
-    el.surahSelect.addEventListener("change", (e) => {
-      surahIdx = Number(e.target.value);
-      ayahIdx = 0;
-      loadAyah();
-    });
-
-    // Pilih ayat langsung di dalam surah
-    el.ayahSelect.addEventListener("change", (e) => {
-      ayahIdx = Number(e.target.value);
-      loadAyah();
-    });
-
-    // Buka / tutup panel Mode Guru
-    el.btnToggleTeacher.addEventListener("click", () => {
-      el.teacherPanel.classList.toggle("hidden");
+      showToast("Anda telah keluar. Akses kembali dibatasi 9 surah.", "info");
     });
 
     // Simpan surah manual
@@ -888,45 +1130,14 @@
 
     // Inisialisasi awal
     loadProgress();
-    populateSurahSelect();
+    renderGoogleAuthUI();
     loadAyah();
 
-    // Daftarkan Web App Manifest dinamis agar siap di-install sebagai aplikasi di Android (PWA)
-    (function setupPwaManifest() {
-      try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f766e"/><text x="96" y="122" font-size="96" text-anchor="middle" fill="#ffffff">📖</text></svg>`;
-        const iconUrl = "data:image/svg+xml," + encodeURIComponent(iconSvg);
-        const manifest = {
-          name: "Latihan Murojaah Juz 30",
-          short_name: "Murojaah 30",
-          start_url: ".",
-          display: "standalone",
-          background_color: "#ecfdf5",
-          theme_color: "#0f766e",
-          orientation: "portrait",
-          icons: [
-            { src: iconUrl, sizes: "192x192", type: "image/svg+xml" },
-            { src: iconUrl, sizes: "512x512", type: "image/svg+xml" }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-        const manifestLink = document.getElementById("pwaManifest");
-        if (manifestLink) {
-          manifestLink.setAttribute("href", URL.createObjectURL(blob));
-        }
-      } catch (e) {
-        console.warn("Manifest PWA tidak dapat dibuat:", e);
+    // Render ulang tombol Google setelah script GIS selesai dimuat
+    window.addEventListener("load", () => {
+      if (!currentUser) {
+        initGoogleSignInButton(DEFAULT_GOOGLE_CLIENT_ID);
       }
-    })();
-
-    // Tangkap event install PWA di Android Chrome agar tombol "Install App" muncul otomatis
-    let deferredInstallPrompt = null;
-    const btnInstallApp = document.getElementById("btnInstallApp");
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      if (btnInstallApp) btnInstallApp.classList.remove("hidden");
     });
 
     if (btnInstallApp) {
