@@ -931,6 +931,84 @@
       showToast("Progres murojaah berhasil direset ke awal.", "info");
     });
 
+    // Bantuan 1 kata berikutnya
+    el.btnHint.addEventListener("click", () => {
+      let nextPos = chosenIndices.findIndex(
+        (bankIdx, pos) => shuffledWords[bankIdx].word !== targetWords[pos]
+      );
+      if (nextPos === -1) nextPos = chosenIndices.length;
+      if (nextPos >= targetWords.length) return;
+
+      chosenIndices = chosenIndices.slice(0, nextPos);
+      const neededWord = targetWords[nextPos];
+      const matchBankIdx = shuffledWords.findIndex(
+        (item, idx) => item.word === neededWord && !chosenIndices.includes(idx)
+      );
+      if (matchBankIdx !== -1) {
+        chosenIndices.push(matchBankIdx);
+        setDropZoneState("neutral");
+        render();
+      }
+    });
+
+    // Acak ulang potongan kata pada ayat saat ini
+    el.btnReset.addEventListener("click", () => {
+      loadAyah();
+    });
+
+    // Pindah ke ayat berikutnya (dan lanjut ke surah berikutnya yang boleh diakses)
+    el.btnNext.addEventListener("click", () => {
+      const accessible = getAccessibleSurahs();
+      const currentSurah = accessible[surahIdx];
+      if (!currentSurah) return;
+
+      if (ayahIdx + 1 < currentSurah.ayahs.length) {
+        ayahIdx += 1;
+        loadAyah();
+      } else if (surahIdx + 1 < accessible.length) {
+        surahIdx += 1;
+        ayahIdx = 0;
+        loadAyah();
+      } else {
+        showToast("MasyaAllah, sudah sampai akhir surah yang tersedia!", "info");
+      }
+    });
+
+    // Ganti surah dari dropdown
+    el.surahSelect.addEventListener("change", () => {
+      const val = Number(el.surahSelect.value);
+      if (!Number.isNaN(val)) {
+        surahIdx = val;
+        ayahIdx = 0;
+        loadAyah();
+      }
+    });
+
+    // Ganti ayat dari dropdown
+    el.ayahSelect.addEventListener("change", () => {
+      const val = Number(el.ayahSelect.value);
+      if (!Number.isNaN(val)) {
+        ayahIdx = val;
+        loadAyah();
+      }
+    });
+
+    // Buka / tutup panel Mode Guru
+    el.btnToggleTeacher.addEventListener("click", () => {
+      el.teacherPanel.classList.toggle("hidden");
+      if (!el.teacherPanel.classList.contains("hidden")) {
+        el.teacherPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+
+    // Buka modal Login Google dari header
+    if (el.btnHeaderLogin && el.googleLoginModal) {
+      el.btnHeaderLogin.addEventListener("click", () => {
+        el.googleLoginModal.classList.remove("hidden");
+        initGoogleSignInButton(DEFAULT_GOOGLE_CLIENT_ID);
+      });
+    }
+
     // Tampilkan / sembunyikan riwayat capaian terakhir murojaah
     if (el.btnHistory && el.historyBox) {
       el.btnHistory.addEventListener("click", () => {
